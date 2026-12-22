@@ -1,0 +1,25 @@
+{
+  "name": "chokepoint-game-ml",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Record Chokepoint matches and train, evaluate and export bot policies.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "ml:maps": "node ml/selfplay/run.cjs --list",
+    "ml:selfplay": "node ml/selfplay/run.cjs",
+    "ml:pilot": "node ml/selfplay/run.cjs --pilot",
+    "dataset:convert": "node ml/dataset/convert.cjs",
+    "ml:filter": "python3 -B -m ml.selfplay.filter",
+    "ml:train": "python3 -B -m ml.training train",
+    "ml:evaluate": "python3 -B -m ml.training evaluate",
+    "ml:export": "python3 -B -m ml.training.export",
+    "test": "node --test tests/*.cjs && python3 -B -m unittest discover -s tests -p '*.py'",
+    "test:maps": "node tools/check-maps.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
