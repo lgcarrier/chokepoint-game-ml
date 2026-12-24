@@ -1,14 +1,20 @@
-# Chokepoint Game ML
+# Chokepoint bot training
+
+**[Play solo](https://chokepoint.aidaredevils.chatgpt.site/)** · **[Play multiplayer](https://chokepoint-multiplayer.aidaredevils.chatgpt.site/)** · [Player manual](https://github.com/lgcarrier/chokepoint-game/blob/main/docs/player-manual.md)
 
 Train Chokepoint’s 5v5 bots from recorded matches, evaluate them on unseen matches and export a policy for the browser. The model learns movement, aim and button presses by imitating recorded actions at 16 Hz. Chokepoint’s tactical scripts still handle navigation, target selection and objectives.
 
-**Frimas is the pilot map.** The same commands accept other official team maps and community `.cpmap` files. The offline pipeline needs only this repository and your recordings or converted datasets. Automated play and browser verification also need a built copy of the official game.
+The solo game uses **ML (V3-B)** by default. To try scripted bots, open the [solo launcher’s Options](https://chokepoint.aidaredevils.chatgpt.site/#options) and set **Next team match → Bot control** to **Scripted**. Multiplayer uses scripted bots.
+
+[Set up locally](#set-up) · [Game source](https://github.com/lgcarrier/chokepoint-game) · [Match server](https://github.com/lgcarrier/chokepoint-game-server) · [Run the Frimas pilot](#run-frimas-from-start-to-finish)
 
 ## Set up
 
 Use Node.js 22 or later, Python 3.9 or later and a compatible PyTorch build. The browser runner uses headless Google Chrome by default. Set `CHROME_CHANNEL=chromium` to use Playwright’s Chromium after installing it with `npx playwright install chromium`.
 
 ```sh
+git clone https://github.com/lgcarrier/chokepoint-game-ml.git
+cd chokepoint-game-ml
 npm ci
 python3 -m venv .venv
 source .venv/bin/activate
@@ -16,7 +22,14 @@ python3 -m pip install -r ml/training/requirements.txt
 npm test
 ```
 
-For browser runs, build the official game with `npm --prefix ../chokepoint-game run build` if needed. The runner starts its own loopback server and a temporary browser profile. To use another build, set `CHOKEPOINT_GAME` to the game repository or its `dist/` directory, or pass `--game PATH`.
+Offline training and evaluation need only this repository and your recordings or converted datasets. For automated matches and browser verification, build [the game](https://github.com/lgcarrier/chokepoint-game#play-locally) beside this checkout. Run the following from `chokepoint-game-ml` and skip the clone if the game is already there.
+
+```sh
+git clone https://github.com/lgcarrier/chokepoint-game.git ../chokepoint-game
+npm --prefix ../chokepoint-game run build
+```
+
+The runner starts its own loopback server and a temporary browser profile. You do not need the multiplayer server. To use another build, set `CHOKEPOINT_GAME` to the game repository or its `dist/` directory, or pass `--game PATH`.
 
 ## Run Frimas from start to finish
 
@@ -51,7 +64,7 @@ npm run ml:pilot -- --package ../chokepoint-game/examples/kiln-gardens.cpmap \
 
 Use an official map ID or its English or French name. Frimas has the internal ID `frontenac`. For community maps pass a local `.cpmap` path. The game validates and installs the package through its normal importer. Imported maps keep their own variant IDs, versions and file hashes. A package with multiple team variants defaults to the first one unless you supply `--variant`.
 
-Only Bomb Defusal, Hostage Rescue and VIP Escort participate in this pipeline. The runner excludes solo and practice variants even when they reuse a team map. Private packages can stay in their own collection. You only need the path to the individual file.
+The [official catalog](https://github.com/lgcarrier/chokepoint-game/blob/main/registry.json) has 32 eligible team variants across Bomb Defusal, Hostage Rescue and VIP Escort. The runner excludes solo missions and practice, even when they reuse a team map. Run [`npm run test:maps`](ml/selfplay/README.md#check-map-support) to check recording and conversion across the eligible variants. Private packages can stay in their own collection. You only need the path to the individual file.
 
 ## Train on more than one map
 
