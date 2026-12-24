@@ -76,6 +76,10 @@ npm run ml:export -- --checkpoint ml/runs/combined/train/best.pt \
 
 The [self-play guide](ml/selfplay/README.md) covers seed selection, recording controls and browser checks. To include your own play, follow the [recording and conversion guide](ml/dataset/README.md) and the [fine-tuning instructions](ml/training/README.md#fine-tune-a-checkpoint).
 
+## Project credits
+
+This project trains bots for [Chokepoint](https://github.com/lgcarrier/chokepoint-game). Its [dataset tools](ml/dataset/sync.cjs) use the game’s weapon data, observation encoder and recording validator. Chokepoint began as an adaptation of [Saltline](https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp), a browser FPS demo by Felix Rieseberg created with Claude Fable 5.2. See the [game’s third-party notices](https://github.com/lgcarrier/chokepoint-game/blob/main/THIRD_PARTY_NOTICES.md#saltline) for details about the original demo and other components.
+
 ## Private files and license
 
 Keep recordings and datasets in `ml/data/` and experiments in `ml/runs/`. Both directories are ignored by Git, as are map packages and checkpoints. Keep backups of any inputs needed for reproducibility. Reports can identify private maps. Check the source material’s permissions before sharing any results.
