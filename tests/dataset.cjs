@@ -190,6 +190,24 @@ try {
     assert.ok(aligned.readFloatLE((seg.start+2)*200+47*4)>0);
   }
 
+  // Legacy human clips omit both settings. Custom rosters and takeovers
+  // must pass the same checks as the game before conversion.
+  const custom=human();
+  const convertCustom=()=>convert([write('custom.json',custom)],prefix+'-custom');
+  for (const teamSizes of [null,{OPS:1},{OPS:0,MRC:5},{OPS:1,MRC:6},
+    {OPS:1.5,MRC:2},{OPS:1,MRC:2,other:3}]) {
+    custom.meta.teamSizes=teamSizes;
+    assert.throws(convertCustom,/Unsupported recording/);
+  }
+  custom.meta.teamSizes={OPS:1,MRC:5};
+  custom.meta.takeover='true';
+  assert.throws(convertCustom,/Unsupported recording/);
+  for (const takeover of [false,true]) {
+    custom.meta.takeover=takeover;
+    const output=convert([write('custom.json',custom)],prefix+'-roster-'+takeover);
+    assert.equal(output.segments[0].source,'human');
+  }
+
   // Preserve a community package's exact identity in every segment. The
   // path supplied to the runner never belongs in the training manifest.
   const community=bots();

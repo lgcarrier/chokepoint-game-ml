@@ -29,6 +29,10 @@ module.exports = (() => {
         (meta.map.startsWith('mod-') && (typeof meta.mapVersion!=='string' || !meta.mapVersion ||
           typeof meta.mapHash!=='string' || !/^[0-9a-f]{64}$/.test(meta.mapHash))) ||
         !['OPS','MRC'].includes(meta.team) ||
+        (meta.takeover!==undefined && typeof meta.takeover!=='boolean') ||
+        (meta.teamSizes!==undefined && (!meta.teamSizes || Object.keys(meta.teamSizes).length!==2 ||
+          !['OPS','MRC'].every(side=>Number.isInteger(meta.teamSizes[side]) &&
+            meta.teamSizes[side]>=1 && meta.teamSizes[side]<=5))) ||
         !['hostage','defusal','vip'].includes(meta.mode) || typeof meta.build!=='string' ||
         typeof meta.id!=='string' || typeof meta.matchId!=='string' ||
         meta.frameCount!==frames.length || !finite(meta.duration)) throw Error('Unsupported recording');
